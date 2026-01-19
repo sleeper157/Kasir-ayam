@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir Ayam Potong</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+    }
+    .app {
+      padding: 8px;
+      max-width: 480px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 16px;
+      text-align: center;
+      margin: 4px 0 8px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1fr;
+      gap: 4px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    input {
+      font-size: 12px;
+      padding: 6px;
+      border-radius: 4px;
+      border: none;
+    }
+    button {
+      font-size: 12px;
+      padding: 6px;
+      border-radius: 4px;
+      border: none;
+      background: #2ecc71;
+      color: #000;
+    }
+    .list {
+      margin-top: 8px;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 4px;
+      font-size: 12px;
+      margin-bottom: 4px;
+      align-items: center;
+    }
+    .kg {
+      width: 60px;
+    }
+    .btn {
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+    }
+    .total {
+      text-align: right;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Kasir Ayam Potong</h1>
+
+    <div class="row">
+      <input id="nama" placeholder="Pembeli" />
+      <input id="kg" type="number" value="1" min="0" step="1" />
+      <input id="harga" type="number" placeholder="Harga/Kg" />
+    </div>
+    <button onclick="tambah()">Tambah</button>
+
+    <div class="list" id="list"></div>
+
+    <div class="total" id="grandTotal">Total: Rp 0</div>
+  </div>
+
+  <script>
+    let data = [];
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      let total = 0;
+
+      data.forEach((d, i) => {
+        const subtotal = d.kg * d.harga;
+        total += subtotal;
+
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <span>${d.nama}</span>
+          <button class="btn" onclick="ubahKg(${i}, -1)">◀</button>
+          <input class="kg" type="number" value="${d.kg}" onchange="setKg(${i}, this.value)" />
+          <button class="btn" onclick="ubahKg(${i}, 1)">▶</button>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById('grandTotal').innerText = 'Total: Rp ' + total.toLocaleString('id-ID');
+    }
+
+    function tambah() {
+      const nama = document.getElementById('nama').value || '-';
+      const kg = parseInt(document.getElementById('kg').value);
+      const harga = parseInt(document.getElementById('harga').value);
+      if (!kg || !harga) return;
+      data.push({ nama, kg, harga });
+      render();
+    }
+
+    function ubahKg(i, v) {
+      data[i].kg = Math.max(0, data[i].kg + v);
+      render();
+    }
+
+    function setKg(i, v) {
+      data[i].kg = parseInt(v) || 0;
+      render();
+    }
+  </script>
+</body>
+</html>
